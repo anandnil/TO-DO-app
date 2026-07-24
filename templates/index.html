@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo Dashboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --border: #e2e8f0;
+        --success: #16a34a;
+        --danger: #dc2626;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .app-shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        gap: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+      }
+
+      .pill {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 360px) 1fr;
+        gap: 24px;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      input, textarea, button {
+        font: inherit;
+      }
+
+      input, textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fbfdff;
+      }
+
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+
+      button:hover { transform: translateY(-1px); }
+      button:active { transform: translateY(0); }
+
+      .primary {
+        background: var(--accent);
+        color: white;
+        font-weight: 600;
+      }
+
+      .secondary {
+        background: #f8fafc;
+        color: var(--text);
+      }
+
+      .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .filters button.active {
+        background: var(--accent);
+        color: white;
+      }
+
+      .status {
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+
+      .todo-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .todo-card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .todo-card.completed {
+        border-color: #bcf0d0;
+        background: #f5fff8;
+      }
+
+      .todo-card h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+
+      .todo-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .todo-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .chip {
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 0.8rem;
+        background: #f1f5f9;
+        color: var(--muted);
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .card-actions button {
+        padding: 8px 10px;
+      }
+
+      .danger { background: #fee2e2; color: var(--danger); }
+      .success { background: #dcfce7; color: var(--success); }
+
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+        padding: 20px;
+      }
+
+      @media (max-width: 860px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header>
+        <div>
+          <h1>Todo Dashboard</h1>
+          <p style="margin: 6px 0 0; color: var(--muted);">Manage your tasks with a clean, lightweight UI.</p>
+        </div>
+        <div class="pill">FastAPI + HTML</div>
+      </header>
+
+      <div class="grid">
+        <section class="panel">
+          <form id="todo-form">
+            <input id="title" name="title" maxlength="100" placeholder="What needs to get done?" required />
+            <textarea id="description" name="description" placeholder="Add some detail..."></textarea>
+            <label class="checkbox-row">
+              <input id="completed" type="checkbox" />
+              Mark as completed
+            </label>
+            <button class="primary" type="submit">Add todo</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="list-header">
+            <h2 style="margin: 0;">Your tasks</h2>
+            <div class="filters">
+              <button class="secondary active" data-filter="all">All</button>
+              <button class="secondary" data-filter="active">Active</button>
+              <button class="secondary" data-filter="completed">Completed</button>
+            </div>
+          </div>
+          <div id="status" class="status">Loading todos...</div>
+          <div id="todo-list" class="todo-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const state = { todos: [], filter: 'all' };
+      const form = document.getElementById('todo-form');
+      const todoList = document.getElementById('todo-list');
+      const statusEl = document.getElementById('status');
+
+      async function loadTodos() {
+        statusEl.textContent = 'Loading todos...';
+        try {
+          const response = await fetch('/todos');
+          if (!response.ok) throw new Error('Unable to load todos');
+          state.todos = await response.json();
+          renderTodos();
+        } catch (error) {
+          statusEl.textContent = error.message;
+        }
+      }
+
+      function renderTodos() {
+        const filtered = state.todos.filter((todo) => {
+          if (state.filter === 'active') return !todo.completed;
+          if (state.filter === 'completed') return todo.completed;
+          return true;
+        });
+
+        if (!filtered.length) {
+          todoList.innerHTML = '<div class="empty">No todos match this view yet.</div>';
+          statusEl.textContent = `${state.todos.length} total todos`;
+          return;
+        }
+
+        todoList.innerHTML = filtered.map((todo) => `
+          <article class="todo-card ${todo.completed ? 'completed' : ''}">
+            <div>
+              <h3>${todo.title}</h3>
+              <p>${todo.description || 'No description provided.'}</p>
+              <div class="todo-meta">
+                <span class="chip">ID: ${todo.id}</span>
+                <span class="chip">${todo.completed ? 'Completed' : 'Active'}</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="success" data-action="toggle" data-id="${todo.id}">${todo.completed ? 'Undo' : 'Done'}</button>
+              <button class="danger" data-action="delete" data-id="${todo.id}">Delete</button>
+            </div>
+          </article>
+        `).join('');
+
+        statusEl.textContent = `${filtered.length} todo${filtered.length === 1 ? '' : 's'} shown`;
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const titleInput = document.getElementById('title');
+        const descriptionInput = document.getElementById('description');
+        const completedInput = document.getElementById('completed');
+
+        const payload = {
+          title: titleInput.value.trim(),
+          description: descriptionInput.value.trim() || null,
+          completed: completedInput.checked,
+        };
+
+        try {
+          const response = await fetch('/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) throw new Error('Unable to create todo');
+          form.reset();
+          await loadTodos();
+        } catch (error) {
+          statusEl.textContent = error.message;
+        }
+      });
+
+      todoList.addEventListener('click', async (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+
+        const id = Number(button.getAttribute('data-id'));
+        const action = button.getAttribute('data-action');
+
+        try {
+          if (action === 'delete') {
+            const response = await fetch(`/todos/${id}`, { method: 'DELETE' });
+            if (!response.ok) throw new Error('Unable to delete todo');
+          } else if (action === 'toggle') {
+            const current = state.todos.find((todo) => todo.id === id);
+            if (!current) return;
+            const response = await fetch(`/todos/${id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ completed: !current.completed }),
+            });
+            if (!response.ok) throw new Error('Unable to update todo');
+          }
+          await loadTodos();
+        } catch (error) {
+          statusEl.textContent = error.message;
+        }
+      });
+
+      document.querySelectorAll('[data-filter]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.filter = button.getAttribute('data-filter');
+          document.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('active', item === button));
+          renderTodos();
+        });
+      });
+
+      loadTodos();
+    </script>
+  </body>
+</html>

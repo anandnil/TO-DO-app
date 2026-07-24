@@ -12,8 +12,11 @@ Concepts covered:
 
 from typing import Optional
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Depends
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from sqlmodel import SQLModel, Field, Session, create_engine, select
 
 
@@ -68,6 +71,7 @@ class TodoRead(TodoBase):
 
 # ---------- App ----------
 
+BASE_DIR = Path(__file__).resolve().parent
 app = FastAPI(
     title="Todo API",
     description="A starter FastAPI project to practice CRUD, validation, and DB access.",
@@ -76,9 +80,12 @@ app = FastAPI(
 )
 
 
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+
 @app.get("/", tags=["root"])
 def read_root():
-    return {"message": "Todo API is running. Visit /docs for interactive API docs."}
+    html_path = BASE_DIR / "templates" / "index.html"
+    return HTMLResponse(html_path.read_text(encoding="utf-8"))
 
 
 # ---------- CRUD Endpoints ----------
