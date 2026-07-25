@@ -36,6 +36,19 @@ You should see:
 Uvicorn running on http://127.0.0.1:8000
 ```
 
+## New UI dashboard
+
+The app now includes a simple browser-based task dashboard at
+**http://127.0.0.1:8000/**. It lets you:
+
+- create new todos
+- view your current task list
+- mark items as complete or undo them
+- delete tasks from the interface
+
+This gives you a more polished experience while still using the same FastAPI
+backend and SQLite storage.
+
 ## Step 3: Explore the interactive docs
 
 Open **http://127.0.0.1:8000/docs** in your browser.
